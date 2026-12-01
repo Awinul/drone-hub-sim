@@ -1,0 +1,93 @@
+/* VOICE: night-shift operations room: dark, precise, calm
+   IDEA: an airfield apron seen from a control tower, live traffic between zones
+   PICTURE: the animated hub scene, as big as the screen allows
+   COLOUR: deep slate ground, taxi-line yellow accent; state colours green / blue / amber / violet / red
+   TYPE: Barlow Semi Condensed for numbers and titles (signage), Barlow for text */
+
+:root {
+  --bg: #0f1518; --panel: #172025; --panel2: #1d282e; --ink: #e8eef0; --mute: #93a3a8; --line: #2a3a41;
+  --yel: #f2c230; --grn: #2fd39a; --red: #ff5a4e; --amb: #ffae42;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Barlow, system-ui, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 max(3vw, 14px); }
+
+.top { background: radial-gradient(120% 140% at 0% 0%, #1f3a44 0%, #12191d 55%); border-bottom: 1px solid var(--line); padding: clamp(18px, 3vw, 32px) 0 18px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--yel); font: 700 14px "Barlow Semi Condensed", sans-serif; letter-spacing: .02em; }
+.logo { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--yel); position: relative; }
+.logo::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--yel); }
+h1 { font: 700 clamp(28px, 4vw, 44px)/1.05 "Barlow Semi Condensed", sans-serif; margin: 8px 0 6px; text-wrap: balance; }
+.sub { color: var(--mute); margin: 0 0 16px; max-width: 80ch; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.lbl { font-size: 13px; color: var(--mute); display: block; margin-bottom: 5px; }
+.seg { display: flex; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg button { border: 0; background: none; color: var(--ink); font: 600 15px Barlow, sans-serif; padding: 0 14px; min-height: 40px; border-radius: 9px; cursor: pointer; transition: background .15s; }
+.seg button:hover { background: var(--panel2); }
+.seg button[aria-pressed="true"] { background: var(--yel); color: #15191b; }
+.btns { display: flex; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 700 15px Barlow, sans-serif; min-height: 44px; padding: 0 18px; border-radius: 12px; cursor: pointer; }
+.btn.primary { background: var(--yel); border-color: var(--yel); color: #15191b; }
+.seg button:focus-visible, .btn:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--yel); outline-offset: 2px; }
+input[type=range] { width: 160px; accent-color: var(--yel); }
+.num { width: 84px; min-height: 40px; padding: 0 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; font: 600 15px Barlow, sans-serif; font-variant-numeric: tabular-nums; }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; margin-top: 20px; }
+@media (max-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.scene { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,.45); background: #28333a; }
+.scene svg { display: block; width: 100%; height: auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.clock { font: 700 40px/1 "Barlow Semi Condensed", sans-serif; font-variant-numeric: tabular-nums; color: var(--yel); }
+.k { font-size: 13px; color: var(--mute); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.stat { background: var(--panel2); border-radius: 12px; padding: 10px 12px; border: 1px solid transparent; }
+.stat .v { font: 700 26px/1.1 "Barlow Semi Condensed", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat .k { font-size: 12.5px; }
+.stat.bad { border-color: var(--red); } .stat.bad .v { color: var(--red); }
+.stat.warn { border-color: var(--amb); } .stat.warn .v { color: var(--amb); }
+.stat.cost { border-color: var(--yel); } .stat.cost .v { color: var(--yel); }
+.costp { margin-top: 18px; }
+.charts { margin-top: 18px; }
+.chartgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; margin-top: 10px; }
+@media (max-width: 900px) { .chartgrid { grid-template-columns: minmax(0, 1fr); } }
+.chartgrid figure { margin: 0; background: var(--panel); }
+.chartgrid figcaption { font: 700 15px "Barlow Semi Condensed", sans-serif; margin-bottom: 4px; }
+.chartgrid .legend { margin: 0 0 4px; }
+.chartgrid .legend i { width: 12px; height: 4px; border-radius: 2px; }
+.chartgrid svg { display: block; width: 100%; height: auto; font-family: Barlow, sans-serif; touch-action: pan-y; cursor: crosshair; }
+.chartgrid svg text { font-variant-numeric: tabular-nums; }
+.chtable { margin: 12px 0 0; }
+.costtable input.num { width: 90px; min-height: 34px; text-align: right; }
+.costtable .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--yel); vertical-align: middle; margin-right: 6px; }
+.costtable tfoot th { color: var(--ink); font-weight: 700; border-bottom: 0; }
+.costtable td.u { color: var(--mute); font-size: 13px; }
+.btn.small { min-height: 36px; font-size: 14px; margin-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--mute); margin-top: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.hint { font-size: 13px; color: var(--mute); margin: 10px 0 0; }
+
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; margin-top: 18px; }
+@media (max-width: 1000px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+h2 { font: 700 20px/1.2 "Barlow Semi Condensed", sans-serif; margin: 0 0 8px; }
+.log { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.log li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+.log time { color: var(--yel); font-variant-numeric: tabular-nums; flex: none; width: 44px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { color: var(--mute); font-weight: 600; }
+td, th { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+details { margin: 18px 0 40px; }
+summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.note { font-size: 14px; color: var(--mute); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* scheduler comparison */
+.cmp { margin-top: 18px; }
+.cmp .btns { align-items: center; margin: 4px 0 10px; }
+.btn:disabled { opacity: .5; cursor: wait; }
+.cmptable tr.grp td { border-top: 2px solid var(--line); }
+.cmptable td:first-child { font-weight: 700; }
+.cmptable b { color: var(--ink); }

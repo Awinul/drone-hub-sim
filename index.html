@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drone Hub Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>ASPIRE · El Paso drone hub</div>
+      <h1>Watch the hub decide how much to charge</h1>
+      <p class="sub">Drones fly to customers and back, hover if landing is busy, land, cool or warm in the thermal bay if the battery needs it, wait for a pad, charge to their target and take off again.</p>
+      <div class="controls">
+        <div><span class="lbl">Weather</span><div class="seg" id="wx"></div></div>
+        <div><span class="lbl">Scheduler</span><div class="seg" id="sched"></div></div>
+        <div><span class="lbl">Orders</span><div class="seg" id="load"></div></div>
+        <div><span class="lbl">Charge target</span><div class="seg" id="pol"></div></div>
+        <div><span class="lbl">Missions from</span><div class="seg" id="src"></div></div>
+        <div><span class="lbl">Cool / warm in</span><div class="seg" id="cool"></div></div>
+        <div><span class="lbl">Take off from</span><div class="seg" id="lp"></div></div>
+        <div><label class="lbl" for="seed">Seed</label><input type="number" id="seed" class="num" min="1" step="1" value="1"></div>
+        <div><span class="lbl">Speed <b id="spdv">40</b>× real time</span><input type="range" id="spd" min="5" max="300" step="5" value="40" aria-label="Simulation speed"></div>
+        <div class="btns"><button class="btn primary" id="play">Pause</button><button class="btn" id="reset">Reset</button></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="main">
+      <div class="scene"><svg id="sv" viewBox="0 0 1000 640" role="img" aria-label="Top view of the drone hub with drones moving between zones"></svg></div>
+      <aside class="panel">
+        <div class="clockrow"><div><div class="k">Simulated time</div><div class="clock" id="clk">00:00</div></div></div>
+        <div class="stats" id="st"></div>
+        <div class="legend">
+          <span><i style="background:#2fd39a"></i>Charging</span><span><i style="background:#4aa8ff"></i>Cooling</span>
+          <span><i style="background:#ffae42"></i>Warming</span><span><i style="background:#9b8cff"></i>Charged / ready</span>
+          <span><i style="background:#ffffff;border:1px solid #888"></i>Flying / moving</span><span><i style="background:#a9b4b8"></i>Waiting</span><span><i style="background:#ff5a4e"></i>Failed</span>
+        </div>
+        <p class="hint">Ring around each drone = battery charge. Yellow tick = its charge target.</p>
+      </aside>
+    </div>
+
+    <div class="lower">
+      <section class="panel"><h2>Hub log</h2><ul class="log" id="log"></ul></section>
+      <section class="panel"><h2>Drones</h2>
+        <div class="scroll"><table><thead><tr><th>Drone</th><th class="n">Health</th><th class="n">Charge / target</th><th class="n" title="BMS reading / hottest cell (BMS + 5 °C)">Battery / hottest cell</th><th class="n" title="Predicted: cool or warm + charge + moves, not counting a wait for a pad">Ready in</th><th>Where</th></tr></thead><tbody id="tb"></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="panel charts" aria-labelledby="ch-h">
+      <h2 id="ch-h">Over time</h2>
+      <p class="hint">One point per simulated minute. Hover a chart to read exact values.</p>
+      <div class="chartgrid">
+        <figure>
+          <figcaption>Where the drones are</figcaption>
+          <div class="legend" id="ch-legend"></div>
+          <svg id="ch-state" viewBox="0 0 520 190" role="img" aria-label="Stacked area: number of drones flying, ready, charging, cooling or warming, and waiting, over time"></svg>
+        </figure>
+        <figure>
+          <figcaption>Missions waiting for a drone</figcaption>
+          <svg id="ch-queue" viewBox="0 0 520 190" role="img" aria-label="Line: missions in the queue over time"></svg>
+        </figure>
+        <figure>
+          <figcaption>Hottest battery cell at the hub</figcaption>
+          <svg id="ch-hot" viewBox="0 0 520 190" role="img" aria-label="Line: hottest battery cell temperature among drones at the hub, with the 35 °C cooling limit"></svg>
+        </figure>
+        <figure>
+          <figcaption>Cost so far</figcaption>
+          <svg id="ch-cost" viewBox="0 0 520 190" role="img" aria-label="Line: total cost so far over time"></svg>
+        </figure>
+      </div>
+      <details class="chtable">
+        <summary>Show as a table (hourly)</summary>
+        <div class="scroll"><table>
+          <thead><tr><th>Time</th><th class="n">Flying</th><th class="n">Ready</th><th class="n">Charging</th><th class="n">Cooling / warming</th><th class="n">Waiting</th><th class="n">Missions waiting</th><th class="n">Hottest cell</th><th class="n">Cost</th></tr></thead>
+          <tbody id="ch-table"></tbody>
+        </table></div>
+      </details>
+    </section>
+
+    <section class="panel cmp" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">Compare schedulers</h2>
+      <p class="hint">Runs every scheduler in every weather with the other settings above (charge target, missions, cooling, take-off, order rate), for <b>8 simulated hours</b> and <b>seeds 1–3</b> each (60 runs, about a minute), then shows the averages. The same seed gives the same orders and weather, so the only difference is the scheduler. The animation above keeps running.</p>
+      <div class="btns"><button class="btn primary" id="cmprun" type="button">Run comparison</button><span class="hint" id="cmpprog"></span></div>
+      <div class="scroll"><table class="cmptable">
+        <thead><tr><th>Weather</th><th>Scheduler</th><th class="n" title="Share of delivered orders that arrived before their deadline">On time</th><th class="n" title="Urgent orders (20 min deadline) delivered on time">Urgent on time</th><th class="n" title="Order placed to parcel delivered">Order → delivery</th><th class="n">Dropped</th><th class="n">Failed</th><th class="n" title="Average wait of a drone for a free charging pad">Wait for pad</th><th class="n">Cost / order</th></tr></thead>
+        <tbody id="cmptb"><tr><td colspan="9" class="hint">Press "Run comparison".</td></tr></tbody>
+      </table></div>
+      <p class="hint">Numbers per run of 8 h, averaged over 3 seeds. <b>Bold</b> = best in that weather. Failed flights are a hard safety rule; every scheduler uses the same safety checks and charge targets.</p>
+    </section>
+
+    <section class="panel costp" id="costp">
+      <h2>Cost breakdown</h2>
+      <p class="hint">Cost = each bad outcome × its weight, added up. Change a weight to see how much it matters; the run keeps going. The weights are placeholders to agree with your mentor. Failed flights are also always shown on their own, because safety is a hard rule, not a trade-off.</p>
+      <div class="scroll"><table class="costtable">
+        <thead><tr><th>What</th><th class="n">Amount</th><th class="n">Weight</th><th></th><th class="n">Cost</th><th class="n">Share</th></tr></thead>
+        <tbody id="costtb"></tbody>
+        <tfoot><tr><th>Total</th><th></th><th></th><th></th><th class="n" id="costtot">0</th><th class="n" id="costpm2">–</th></tr></tfoot>
+      </table></div>
+      <button class="btn small" id="costreset" type="button">Reset weights</button>
+    </section>
+
+    <details class="panel">
+      <summary>How it works, and what is assumed</summary>
+      <p class="note">Energy per flight phase: E = (b₁·m^1.5/√ρ + b₀)·t (Rodrigues et al. 2022), loaded out and empty back; air density from El Paso pressure (88.5 kPa) and temperature; wind changes ground speed. Usable battery: 130 Wh × health × cold factor (Li et al. 2021). Mission-specific target: 95th percentile of 120 Monte Carlo outcomes (wind ±20 %, direction ±30°, temperature ±2 °C, model ±3 %) ÷ usable energy + 20 % reserve (Choudhry et al. 2021 risk idea). A mission whose target is over 100 % waits for a healthier drone and is dropped as unsafe after 30 min. In flight the battery heats by I²R and cools to the air. After landing, a battery above 35 °C is cooled to 30 °C in the thermal bay (DJI Dock 3 rule); below 5 °C it is warmed to 10 °C. Batteries in the open waiting area drift toward the outside temperature. Charging: 1.5C to 80 %, then tapering; "100 %" counts as 98 %. Launch pads are optional: with "Charging pads", a charged drone takes off straight from its pad (like a DJI dock). Landing and the thermal bay are first come, first served.</p>
+      <p class="note"><b>Schedulers (Part 3, first versions).</b> Orders arrive every 2–5 min (Normal) or 0.5–1.5 min (Busy), with a deadline of 20 min (30 % of orders, urgent), 45 min (50 %) or 90 min (20 %) [assumed]; an order nobody can fly within 30 min is dropped. <b>FCFS</b>: orders in arrival order; whichever drone asks first takes the first order it can fly; drones get pads in the order they arrived. <b>EDF</b>: the same, but the order with the earliest deadline is served first. <b>Greedy ready-time</b> (a heuristic baseline made of known rules: earliest deadline first, earliest-available vehicle, late commitment and best fit): every 15 s the hub assigns orders centrally. The most urgent order goes to a drone whose <i>predicted</i> ready time for it is at most 2 min (Part 2b: cool or warm + charge to that order's target + moves + expected wait for a pad); among those, the drone with the least spare charge wins. Drones that already have an order get free pads first. All three use the same Part 1 charge targets and safety checks.</p>
+      <p class="note"><b>MPC (rolling MILP).</b> Every 30 s the hub plans the next 30 min for all drones, including drones still flying back (their landing temperature and charge are predicted with the model, not read from the truth). It solves a MILP: x[o,d] = 1 if order o is planned on drone d, y[o] = 1 if it is left out. Minimize Σ c[o,d]·x[o,d] + Σ P_drop·y[o], with Σ_d x[o,d] + y[o] = 1 for each order, Σ_o x[o,d] ≤ 1 for each drone, and x[o,d] = 0 if the order's charge target on that drone is over 100 % (hard rule). c[o,d] = late weight × predicted minutes late + wait weight × minutes until take-off, with the weights from the cost table below (so changing a weight changes the MPC's choices). The constraints form an assignment matrix, which is totally unimodular, so the MILP is solved exactly with the Hungarian algorithm. Only the first step is carried out (orders whose drone can leave within 2 min); the rest is planned again in the next round. <b>MPC + perfect forecast</b> also knows the orders that will arrive in the next 30 min. It is a benchmark for MPC + ML (a learned forecast of orders), not something a real hub could run. Limits of this first version: each drone has at most one job in the plan, and pad and thermal-bay capacity enter only through the predicted pad wait.</p>
+      <p class="note"><b>Recorded flights</b> (default): each mission replays one of the 192 valid flights in <code>data/flight_parameters_rebuilt.csv</code>, using its path length, cruise speed, altitude, payload, mean wind and duration. Payload (0, 0.25 or 0.5 kg) and the true flight date come from the dataset's official <code>data/parameters.csv</code>, joined by flight number. The battery is drained by the energy that flight really measured, moved from the recording site's air (assumed 15 °C, 97 kPa) to El Paso air with the energy model. The charge target is still the model's prediction, so the run checks the policy against real energy use, and "Model vs measured" shows the model's average error. "Windy" uses only flights flown in mean wind of 5 m/s or more (51 flights). <b>Random</b>: the earlier made-up missions (0.5–2 km, 0–0.5 kg, model energy).</p>
+      <p class="note"><b>Safety and battery at the dock (Parts 1 and 2b).</b> Each new mission first passes a hard check against the drone's spec (DJI M100: wind up to 10 m/s, air −10 to 40 °C) and is blocked if it fails. The thermal rule uses the hottest cell, taken as the BMS reading + 5 °C (Choi &amp; Lee 2022): above 35 °C it is cooled to 30 °C, and a battery under 5 °C is warmed to 10 °C. Cooling follows T = T_dock + (T₀ − T_dock)·e^(−t/τ) with τ = 10 min and 22 °C dock air. "Cool / warm in" compares a separate thermal bay with cooling on the charging pad before charging (cool-first). Charging current is I_safe = min(1.5C, I_thermal), with I_thermal = √[(T_lim − T_dock)/(R·k_age·R_th)]; battery resistance rises with age (k_age 1.0 / 1.17 / 1.6 at 100 / 95 / 90 % health, ACS Omega 2022), which also adds flight heat. At landing the hub predicts t_ready = t_cool + t_charge (CC–CV closed form) + t_move. This is shown in the log and the "Ready in" column; any wait for a free pad is not included, because that wait is the scheduler's job. Energy is logged: charging at 92 % efficiency, cooling with a COP of 3, and resistive warming. The seed makes a run repeatable: the same seed and settings give the same run at any speed.</p>
+      <p class="note">Thermal values, uncertainty ranges, move times and the mission arrival rate are assumptions; results are illustrative.</p>
+    </details>
+  </main>
+
+  <script src="js/flights.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/hub.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
